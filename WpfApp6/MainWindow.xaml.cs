@@ -1,23 +1,34 @@
-﻿using System.Windows;
+﻿using _2026_WpfApp5;
+using System.Collections.Generic;
+using System.Windows;
+using Microsoft.Win32;
+using System.IO;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Unicode;
 
 namespace WpfApp6
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         List<Student> students = new List<Student>();
         List<Teacher> teachers = new List<Teacher>();
         List<Course> courses = new List<Course>();
         List<Record> records = new List<Record>();
-        public MainWindow() 
+
+        Student selectedStudent = null;
+        Teacher selectedTeacher = null;
+        Course selectedCourse = null;
+        Record selectedRecord = null; // 補上這行宣告
+
+        public MainWindow()
         {
             InitializeComponent();
             InitializeData();
         }
-    
-    private void InitializeData()
+
+        private void InitializeData()
         {
             // 新增學生資料
             students.Add(new Student { StudentId = "S001", StudentName = "鍾濰遠" });
@@ -45,6 +56,9 @@ namespace WpfApp6
             teachers.Add(teacher1);
             teachers.Add(teacher2);
             teachers.Add(teacher3);
+
+            TeacherTreeView.ItemsSource = teachers;
+
             foreach (var teacher in teachers)
             {
                 foreach (var course in teacher.TeachingCourses)
@@ -53,6 +67,119 @@ namespace WpfApp6
                 }
             }
             CourseListBox.ItemsSource = courses;
+        }
+
+        private void StudentComboBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            selectedStudent = StudentComboBox.SelectedItem as Student;
+            if (selectedStudent != null)
+            {
+                StatusTextBlock1.Text = $"已選擇學生: {selectedStudent.StudentName}";
+            }
+        }
+
+        private void TeacherTreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+        {
+            if (TeacherTreeView.SelectedItem is Teacher)
+            {
+                selectedTeacher = TeacherTreeView.SelectedItem as Teacher;
+                StatusTextBlock1.Text = $"已選擇教師: {selectedTeacher.TeacherName}";
+            }
+            else if (TeacherTreeView.SelectedItem is Course)
+            {
+                selectedCourse = TeacherTreeView.SelectedItem as Course;
+                StatusTextBlock1.Text = $"已選擇課程: {selectedCourse.CourseName}";
+            }
+        }
+
+        private void CourseListBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            selectedCourse = CourseListBox.SelectedItem as Course;
+            if (selectedCourse != null)
+            {
+                StatusTextBlock1.Text = $"已選擇課程: {selectedCourse.CourseName}";
+            }
+        }
+
+        private void AddCourseButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (selectedStudent == null || selectedCourse == null)
+            {
+                MessageBox.Show("請先選擇學生和課程！", "錯誤", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            else
+            {
+                Record newRecord = new Record
+                {
+                    SelectedStudent = selectedStudent,
+                    SelectedCourse = selectedCourse,
+                };
+                foreach (Record r in records)
+                {
+                    if (r.Equals(newRecord))
+                    {
+                        MessageBox.Show("該學生已選擇此課程！", "錯誤", MessageBoxButton.OK, MessageBoxImage.Error);
+                        return;
+                    }
+                }
+                records.Add(newRecord);
+                RecordListView.ItemsSource = records;
+                RecordListView.Items.Refresh();
+            }
+        }
+
+        private void DeleteCourseButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (selectedRecord != null)
+            {
+                records.Remove(selectedRecord);
+                RecordListView.ItemsSource = records;
+                RecordListView.Items.Refresh();
+            }
+            else
+            {
+                MessageBox.Show("請先選擇要刪除的紀錄！", "錯誤", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void RecordListView_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            selectedRecord = RecordListView.SelectedItem as Record;
+            if (selectedRecord != null)
+            {
+                // 修正為 StatusTextBlock1
+                StatusTextBlock1.Text = $"已選擇紀錄: {selectedRecord.SelectedStudent.StudentName} - {selectedRecord.SelectedCourse.CourseName}";
+            }
+            else
+            {
+                // 修正為 StatusTextBlock1
+                StatusTextBlock1.Text = "未選擇紀錄";
+            }
+        }
+
+        private void SaveCourseButton_Click(object sender, RoutedEventArgs e)
+        {
+            SaveFileDialog saveFileDialog = new SaveFileDialog
+            {
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+                Title = "儲存課程紀錄",
+                DefaultExt = "json",
+                AddExtension = true
+            };
+
+            if (saveFileDialog.ShowDialog() == true)
+            {
+                JsonSerializerOptions options = new JsonSerializerOptions
+                {
+                    Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
+                    WriteIndented = true,
+                    ReferenceHandler = ReferenceHandler.IgnoreCycles
+                };
+
+                string jsonString = JsonSerializer.Serialize(records, options);
+                File.WriteAllText(saveFileDialog.FileName, jsonString);
+            }
         }
     }
 }
