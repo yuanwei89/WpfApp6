@@ -16,6 +16,15 @@ namespace WpfApp6
         List<Teacher> teachers = new List<Teacher>();
         List<Course> courses = new List<Course>();
         List<Record> records = new List<Record>();
+        private readonly (string Title, string Body, string Tip)[] tutorialSteps =
+        {
+            ("選擇學生", "從視窗上方「學生」下拉選單，選擇要辦理選課的學生。新增的選課紀錄會連結到目前選取的學生。", "辦理不同學生的選課時，請先切換學生再新增課程。"),
+            ("瀏覽並挑選課程", "在「以教師分類課程」依授課教師瀏覽，或開啟「所有課程」查看課程清單。點選課程即可選取。", "選課前確認課程名稱、必選修類別、學分與開課班級。"),
+            ("加入選課紀錄", "選好課程後，按中間的「選課」按鈕。新增成功後，紀錄會顯示在右側清單。", "同一位學生重複選擇相同課程時，系統會提示並避免重複登記。"),
+            ("確認或退選", "在右側清單檢查已選課程。要取消時，先點選該筆紀錄，再按中間的「退選」。", "退選前請確認選取的是正確學生與課程的紀錄。"),
+            ("儲存選課紀錄", "完成檢查後按中間的「存檔」，選擇檔案位置，即可將目前選課紀錄匯出為 JSON。", "匯出前先確認清單內容，並妥善保存產生的檔案。")
+        };
+        private int tutorialStepIndex;
 
         Student selectedStudent = null;
         Teacher selectedTeacher = null;
@@ -26,6 +35,43 @@ namespace WpfApp6
         {
             InitializeComponent();
             InitializeData();
+            UpdateTutorialStep();
+        }
+
+        private void UpdateTutorialStep()
+        {
+            var step = tutorialSteps[tutorialStepIndex];
+            TutorialStepText.Text = $"步驟 {tutorialStepIndex + 1} / {tutorialSteps.Length}";
+            TutorialTitleText.Text = step.Title;
+            TutorialBodyText.Text = step.Body;
+            TutorialTipText.Text = step.Tip;
+            TutorialProgressBar.Value = tutorialStepIndex + 1;
+            PreviousTutorialButton.IsEnabled = tutorialStepIndex > 0;
+            NextTutorialButton.Content = tutorialStepIndex == tutorialSteps.Length - 1 ? "開始選課" : "下一步";
+        }
+
+        private void PreviousTutorialButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (tutorialStepIndex == 0)
+            {
+                return;
+            }
+
+            tutorialStepIndex--;
+            UpdateTutorialStep();
+        }
+
+        private void NextTutorialButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (tutorialStepIndex < tutorialSteps.Length - 1)
+            {
+                tutorialStepIndex++;
+                UpdateTutorialStep();
+                return;
+            }
+
+            MainTabControl.SelectedItem = AllCoursesTabItem;
+            CourseListBox.Focus();
         }
 
         private void InitializeData()

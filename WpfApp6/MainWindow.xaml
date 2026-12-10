@@ -27,7 +27,7 @@
                 <TextBlock x:Name="StatusTextBlock1" Width="300" Height="28" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="100,0,0,0"/>
             </StatusBarItem>
         </StatusBar>
-        <TabControl Grid.Row="1" Margin="3,3,3,3">
+        <TabControl x:Name="MainTabControl" Grid.Row="1" Margin="3,3,3,3">
             <TabItem Header="以教師分類課程">
                 <TreeView x:Name="TeacherTreeView" Background="#FFDFD7F9" SelectedItemChanged="TeacherTreeView_SelectedItemChanged">
                     <TreeView.Resources>
@@ -55,7 +55,7 @@
                     </TreeView.Resources>
                 </TreeView>
             </TabItem>
-            <TabItem Header="所有課程">
+            <TabItem x:Name="AllCoursesTabItem" Header="所有課程">
                 <ListBox x:Name="CourseListBox" Background="#FFEDE5F1" SelectionChanged="CourseListBox_SelectionChanged">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -79,6 +79,39 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+            </TabItem>
+            <TabItem Header="選課教學">
+                <Grid Background="#FFF6F8FC">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="12,10,12,4">
+                        <TextBlock Text="選課操作指南" FontSize="20" FontWeight="Bold" Foreground="#FF243B53" />
+                        <TextBlock Text="跟著步驟，完成選課與紀錄保存。" FontSize="13" Foreground="#FF526579" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Grid.Row="1" Margin="10,4,10,8" Padding="12" Background="White" BorderBrush="#FFD8DEE9" BorderThickness="1" CornerRadius="8">
+                        <StackPanel>
+                            <TextBlock x:Name="TutorialStepText" Text="步驟 1 / 5" FontSize="12" FontWeight="Bold" Foreground="#FF5271A3" />
+                            <TextBlock x:Name="TutorialTitleText" Text="選擇學生" Margin="0,6,0,8" FontSize="18" FontWeight="Bold" Foreground="#FF243B53" TextWrapping="Wrap" />
+                            <TextBlock x:Name="TutorialBodyText" FontSize="14" Foreground="#FF334155" TextWrapping="Wrap" />
+                            <Separator Margin="0,10,0,8" />
+                            <TextBlock Text="小提醒" FontSize="13" FontWeight="Bold" Foreground="#FF5271A3" />
+                            <TextBlock x:Name="TutorialTipText" Margin="0,3,0,0" FontSize="13" Foreground="#FF526579" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <ProgressBar x:Name="TutorialProgressBar" Grid.Row="2" Height="8" Margin="12,0,12,8" Minimum="0" Maximum="5" Value="1" />
+                    <Grid Grid.Row="3" Margin="12,0,12,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="PreviousTutorialButton" Content="上一步" Width="82" Height="30" HorizontalAlignment="Left" IsEnabled="False" Click="PreviousTutorialButton_Click" />
+                        <Button x:Name="NextTutorialButton" Grid.Column="1" Content="下一步" Width="100" Height="30" HorizontalAlignment="Right" Background="#FF5271A3" Foreground="White" Click="NextTutorialButton_Click" />
+                    </Grid>
+                </Grid>
             </TabItem>
         </TabControl>
         <StackPanel Grid.Row="1" Grid.Column="1">
